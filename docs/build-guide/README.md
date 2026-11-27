@@ -3,7 +3,7 @@
 Complete build guide for the Sesame Robot Project.
 
 > [!WARNING]
-> This guide and its photos describe the mechanical assembly of the original Sesame robot. The Quadruped Power board and the 2S battery of this variant do not fit the original top cover and battery cavity, see [hardware/pcb](../../hardware/pcb/README.md#fit-in-the-printed-parts).
+> This guide and its photos describe the mechanical assembly of the original Sesame robot. This variant uses a wider internal frame, bottom cover and top cover for the Quadruped Power board; the steps are the same, the photos show the original parts. See [the printing guide](../../hardware/printing/README.md#wide-body-for-the-quadruped-power-board) for what is different.
 
 Use this walkthrough alongside the BOM, wiring guide, and printing notes to stay organized. The table below previews each phase, its goal, and the doc to reference if you get stuck.
 

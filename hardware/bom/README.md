@@ -30,9 +30,7 @@ References are those of the schematic in the [power concept](../pcb/power-v1/Qua
 | --- | --- | --- | --- |
 | U4 | Lolin/WeMos ESP32-S2 Mini | 1 | Plugs onto the board |
 | – | Quadruped Power v1.0 PCB | 1 | Order with `Quadruped_Power_v1_Gerber.zip`, or use a perfboard of about 5 × 7 cm |
-| BT1, BT2 | 18650 Li-Ion cell | 2 | 2500–3000 mAh, ≥ 10 A continuous (e.g. Samsung 25R, Molicel P28A), same type and state of charge |
-| – | Battery holder 2× 18650 in series | 1 | Or cells with spot-welded tabs |
-| – | *Alternative to BT1/BT2:* 2S LiPo 1000 mAh | 1 | ≥ 20C, with JST-XH balance connector |
+| BT1, BT2 | 2S LiPo, 800–1000 mAh | 1 | ≥ 20C, with JST-XH balance connector. Has to fit the battery cavity of the [wide body](../printing/README.md#wide-body-for-the-quadruped-power-board): about 50 × 43 mm, 10 to 16 mm high |
 | U1 | USB-C charger module IP2326 | 1 | 5 V → 8.4 V (2S), up to 1.5 A, set to 2S |
 | U2 | BMS 2S | 1 | 7.4 V, ≥ 5 A, common port, with balancing |
 | U3 | UBEC 5 V / 5 A | 1 | Input 2–6S (alternative: Mini560 Pro 5 V / 5 A) |
@@ -74,5 +72,5 @@ Print the 11-part part set outlined in [printing/README.md](../printing/README.m
 - The battery goes through the BMS and the rocker switch before it reaches the board. The charger connects to the BMS in front of the switch, see [docs/wiring-guide/README.md](../../docs/wiring-guide/README.md).
 - System ground is `P−` of the BMS. Never connect `B−` to ground.
 - Charge with the switch off and a supply of at least 5 V / 2 A. Do not charge unattended.
-- Do not solder directly to 18650 cells: use a holder or cells with spot-welded tabs.
+- The concept document also describes 2× 18650 cells. They do not fit the printed body (65 mm long, the cavity is 50 mm).
 - **Always apply heat shrink tubing to connectors** and bare solder joints.
