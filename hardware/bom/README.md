@@ -1,19 +1,19 @@
 # Bill of Materials
 
-Every part required to assemble Sesame is cataloged here. Pick the wiring strategy that fits your parts bin, then follow the build flow in [docs/build-guide/README.md](../../docs/build-guide/README.md).
+Every part required to assemble Sesame is cataloged here. Gather the parts, then follow the build flow in [docs/build-guide/README.md](../../docs/build-guide/README.md).
 
 > [!NOTE]
 > Amazon links below point to representative search results so you can choose local suppliers or equivalent listings. Pricing and availability change frequently. If you don't mind waiting shipping times you can also order direct from manufacturer for much lower rates.
 
 
-## Core Electronics (Both Builds)
+## Core Electronics
 
 | Item | Qty | Notes | Source |
 | --- | --- | --- | --- |
 | 180 degree MG90S all-metal micro servos | 8 (buy 10 for spares) | Primary hip/leg actuators; includes servo horns but keep extras | [Amazon](https://www.amazon.com/s?k=mg90s+metal+gear+servo+pack+of+8+180+degrees) |
-| 0.96" SSD1306 I2C OLED | 1 | 128x64 display that slides into the top cover slot | [Amazon](https://www.amazon.com/s?k=0.96%22+I2C+OLED+SSD1306) |
-| USB-C data/power cable | 1 | Needs to carry 5V/3A for flashing and tethered mode | [Amazon](https://www.amazon.com/s?k=usb+c+cable+60w) |
-| Rocker power switch (KCD1, panel mount) | 1 | Snaps into the top cover cutout | [Amazon](https://www.amazon.com/s?k=KCD1+mini+rocker+switch+2+pin) |
+| 0.96" SSD1315 / SSD1306 I2C OLED | 1 | 128x64 display that slides into the top cover slot | [Amazon](https://www.amazon.com/s?k=0.96%22+I2C+OLED+SSD1306) |
+| USB-C data/power cable | 1 | For charging (5 V / 2 A or more) and for flashing | [Amazon](https://www.amazon.com/s?k=usb+c+cable+60w) |
+| Rocker power switch (KCD1, panel mount) | 1 | S1, at least 5 A. Snaps into the top cover cutout | [Amazon](https://www.amazon.com/s?k=KCD1+mini+rocker+switch+2+pin) |
 | 22AWG silicone wire kit | 1 | Power/ground bus lines | [Amazon](https://www.amazon.com/s?k=22awg+silicone+wire+kit) |
 | 30AWG silicone wire kit | 1 | Signal leads and dense harnessing | [Amazon](https://www.amazon.com/s?k=30awg+silicone+wire) |
 | Heat-shrink assortment | 1 | Insulate OLED, switch, and battery joints | [Amazon](https://www.amazon.com/s?k=heat+shrink+tubing+kit) |
@@ -22,46 +22,30 @@ Every part required to assemble Sesame is cataloged here. Pick the wiring strate
 > [!CAUTION]
 > You have to specifically buy the "180 degree" MG90S Otherwise your build will not work
 
-## Wiring Option A – S2 Mini / Hand-Wired Harness
+## Controller and Power (Quadruped Power v1.0)
 
-| Item | Qty | Notes | Source |
+References are those of the schematic in the [power concept](../pcb/power-v1/Quadruped_Stromversorgung_Konzept.pdf). The board itself is described in [hardware/pcb](../pcb/README.md).
+
+| Ref | Item | Qty | Notes |
 | --- | --- | --- | --- |
-| Lolin/WeMos ESP32-S2 Mini | 1 | Native USB-C, fits on perfboard for the hand-wired build | [Amazon](https://www.amazon.com/s?k=esp32+s2+mini) |
-| Small protoboard (approx. 5×7 cm) | 1 | Hosts the header matrix and rails | [Amazon](https://www.amazon.com/s?k=prototype+perfboard) |
-| 3-pin male headers | 8 | Build the servo breakout; match spacing to MG90 plugs | [Amazon](https://www.amazon.com/s?k=pin+header+strip) |
-| Buck converter (5–12 V in to stable 5V/3A out) | 1 | Powers motors + MCU when using batteries | [Amazon](https://www.amazon.com/s?k=3a+dc+dc+buck+converter+module) |
+| U4 | Lolin/WeMos ESP32-S2 Mini | 1 | Plugs onto the board |
+| – | Quadruped Power v1.0 PCB | 1 | Order with `Quadruped_Power_v1_Gerber.zip`, or use a perfboard of about 5 × 7 cm |
+| BT1, BT2 | 18650 Li-Ion cell | 2 | 2500–3000 mAh, ≥ 10 A continuous (e.g. Samsung 25R, Molicel P28A), same type and state of charge |
+| – | Battery holder 2× 18650 in series | 1 | Or cells with spot-welded tabs |
+| – | *Alternative to BT1/BT2:* 2S LiPo 1000 mAh | 1 | ≥ 20C, with JST-XH balance connector |
+| U1 | USB-C charger module IP2326 | 1 | 5 V → 8.4 V (2S), up to 1.5 A, set to 2S |
+| U2 | BMS 2S | 1 | 7.4 V, ≥ 5 A, common port, with balancing |
+| U3 | UBEC 5 V / 5 A | 1 | Input 2–6S (alternative: Mini560 Pro 5 V / 5 A) |
+| C2 | Electrolytic capacitor 1000 µF, 16 V | 1 | Low ESR |
+| D1 | Schottky diode 1N5819 or SS14 | 1 | 1 A / 40 V; the PCB footprint is through-hole (1N5819) |
+| R1 | Resistor 100 kΩ, 1 % | 1 | |
+| R2 | Resistor 33 kΩ, 1 % | 1 | |
+| C1 | Ceramic capacitor 100 nF | 1 | |
+| J2–J9 | 3-pin male header, 2.54 mm | 8 | Servo connectors |
+| – | Wire 0.5 mm² (AWG 20), red/black | – | Power path |
+| – | XT30 connector pair | 1 | Optional, makes the battery removable |
 
-## Wiring Option B – Sesame Distro Board V3/V2 (Included in Build Kits)
-
-> [!NOTE]
-> If you purchased a Sesame Build Kit, your V2 Distro Board is already assembled, pre-flashed, and included. You don't need to order these parts separately.
-
-| Item | Qty | Notes | Source |
-| --- | --- | --- | --- |
-| Sesame Distro Board V3/V2 PCB | 1 | Fully SMD design. Order with PCBway assembly service or attempt advanced hand soldering. See [ordering guide](/hardware/pcb/README.md) | [GitHub](/hardware/pcb/README.md) |
-
-## Wiring Option C – Sesame Distro Board V1 / ESP32-DevKitC-32E (Legacy)
-
-> [!CAUTION]
-> V1 is now phased out but still supported. Only choose this if you already have a V1 board.
-
-| Item | Qty | Notes | Source |
-| --- | --- | --- | --- |
-| ESP32-DevKitC-32E (ESP32-WROOM-32) | 1 | Base board the Distro Board V1 stacks on. This one is very tricky because its a very specific board. You can use the 32E with the floating pcb antenna OR you can use the 32U but you have to route an antenna inside. | [Amazon](https://www.amazon.com/s?k=ESP32+DevKitC+32) |
-| Sesame Distro Board V1 PCB | 1 | Order `Gerber_Sesame-Distro-Board_PCB_Sesame-Distro-Board_V1.zip` via PCBway | [GitHub](/hardware/pcb/README.md) |
-| 5V buck converter (same spec as above) | 1 | Mounts on the distro board pads | [Amazon](https://www.amazon.com/s?k=3a+dc+dc+buck+converter+module) |
-| 1000 µF electrolytic capacitor | 1 | Smooths output voltage on buck converter; 10V+ rating recommended | [Amazon](https://www.amazon.com/s?k=1000uf+electrolytic+capacitor) |
-| 4-pin JST-XH or PH header | 1 | Optional external connector footprint on PCB | [Amazon](https://www.amazon.com/s?k=jst+xh+4+pin+kit) |
-| 2-pin screw terminal (2.54 mm pitch) | 1 | Optional battery input on PCB | [Amazon](https://www.amazon.com/s?k=2+pin+screw+terminal+block+2.54mm+pitch) |
-| M2.5 × 5 mm male-female standoffs | 4 | Elevate the PCB over the DevKit mounting holes | [Amazon](https://www.amazon.com/s?k=m2.5+male+female+standoff+5mm) |
-
-## Power Sources & Connectors
-
-| Item | Qty | Notes | Source |
-| --- | --- | --- | --- |
-| Bambu Lab 14500 7.4V 800mAh Li-ion Battery | 1 | Recommended wireless pack; cheap, effective, designed to fit inside the new internal frame. | [Bambu Lab](https://tidd.ly/4x4Ec9b) |
-| Bambu Lab 7.4V Lithium battery charger | 1 | Matching charger for the 14500 battery with XH2.54 connector. | [Bambu Lab](https://tidd.ly/3SojOl0) |
-| XH2.54 female pigtail | 1 | Interface battery to switch/PCB without cutting stock leads (V3 requires soldering). | [Amazon](https://www.amazon.com/s?k=xh2.54+pigtail+cable) |
+The rocker switch from the core list is S1; it must be rated for at least 5 A.
 
 ## Fasteners & Mechanical Hardware
 
@@ -86,11 +70,9 @@ Print the 11-part part set outlined in [printing/README.md](../printing/README.m
 
 ## Power & Safety Notes
 
-- Sesame needs at least 5 V at 3 A available at the rails. 
-- **Lolin S2 Mini:** Can be powered via USB-C PD (5V/3A capable) for tethered operation, or via battery + buck converter.
-- **Distro Board V3/V2:** Supports both USB-C PD (5V/3A) for tethered operation AND battery + buck converter. Included in all Sesame Build Kits.
-- **Distro Board V1 (Legacy):** Cannot run on tethered USB-C power due to design limitations. Must use battery + buck converter for operation.
-- When battery powering either build, route the pack through the rocker switch and buck converter before it touches the rails, mirroring the schematic in [docs/wiring-guide/README.md](../../docs/wiring-guide/README.md).
-- **Never cut the factory battery connector off the pack.** Instead, create adapter pigtails using XT30 or JST RCY leads so the pack remains chargeable.
-- A Bambu Lab 14500 7.4V 800mAh Li-ion battery fits the new stock battery cavity (V3 requires printing the new internal frame).
-- **Always apply heat shrink tubing to connectors**. Be extremely careful when cutting and soldering battery connectors. If you are still using the legacy 10440 solution make sure the cells are removed during soldering.
+- The servos draw 1.5–3 A while walking and about 4 A at peak; the UBEC supplies the 5 V rail with up to 5 A.
+- The battery goes through the BMS and the rocker switch before it reaches the board. The charger connects to the BMS in front of the switch, see [docs/wiring-guide/README.md](../../docs/wiring-guide/README.md).
+- System ground is `P−` of the BMS. Never connect `B−` to ground.
+- Charge with the switch off and a supply of at least 5 V / 2 A. Do not charge unattended.
+- Do not solder directly to 18650 cells: use a holder or cells with spot-welded tabs.
+- **Always apply heat shrink tubing to connectors** and bare solder joints.
