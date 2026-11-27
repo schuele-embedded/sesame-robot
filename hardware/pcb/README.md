@@ -109,8 +109,10 @@ With this overlay the firmware also monitors the battery through the divider on 
 
 ## Fit in the printed parts
 
+The board is 66.1 × 46.1 mm and does not fit the body of the original Sesame robot, whose top cover is 37.4 mm wide on the outside. Print the body parts from [`hardware/printing/stl/quadruped-power-v1`](../printing/README.md#wide-body-for-the-quadruped-power-board) instead: they are 18 mm wider, the frame has four posts for the M3 mounting holes of the board and the cover has an opening for the USB-C port of the ESP.
+
 > [!WARNING]
-> The board and the battery do not fit the printed parts in [`hardware/printing`](../printing/README.md) as they are. The top covers are 79.2 × 37.4 mm on the outside, the board is 66.1 × 46.1 mm, so it is about 9 mm too wide before wall thickness. The battery cavity of the internal frame is made for a 2× 14500 pack (cells of 50 mm); 18650 cells are 65 mm long, and the BMS, the charger module and the UBEC need room as well. The cover and the frame have to be redesigned (CAD sources in [`hardware/cad`](../cad/README.md)), or the electronics have to be arranged differently.
+> The wide body is made for a **2S LiPo**, not for 18650 cells: the battery cavity is about 50 × 43 mm and 10 to 16 mm high, and 18650 cells are 65 mm long. The parts are checked on the computer but not printed yet.
 
 ## Files
 
