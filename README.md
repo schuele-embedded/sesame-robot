@@ -75,6 +75,7 @@ Follow the **[Build Guide](docs/build-guide/README.md)** and **[Wiring Guide](do
 ### 4. Flash Firmware 
 Build and flash the code from the **[Firmware Directory](firmware/README.md)** (submodule).
 *   Requires Zephyr and the Zephyr SDK (`west build`, `west flash`)
+*   Build with the overlay for the board, see [hardware/pcb](hardware/pcb/README.md#firmware)
 *   Configure WiFi AP settings
 
 ### 5. Create Animations 
@@ -135,6 +136,7 @@ The Companion App works with robots running the latest firmware with network mod
 The firmware is [sesame-zephyr](https://github.com/schuele-embedded/sesame-zephyr), a port of the original Arduino firmware to Zephyr. It handles the movement sequences, face display, and WiFi control interface, and keeps the web page, HTTP interface and serial commands of the original.
 *   **Web UI:** Control the robot from your phone via the built-in Access Point.
 *   **Shell:** Control and calibrate the robot over a serial shell.
+*   **Battery monitor:** Warns on the display when the battery is low and sits the robot down before it is empty.
 *   **Runs on the PC:** Build for `native_sim` to try the firmware without a robot.
 
 <img width="80%" alt="sesame-firmware-preview" src="docs/images/preview-firmware.png" />

@@ -1,6 +1,6 @@
 ## How to test the motors
 
-The motors are tested with the shell of the [firmware](../firmware/README.md); there is no separate test firmware.
+The motors are tested with the shell of the [firmware](../firmware/README.md); there is no separate test firmware. Build it for the board as described in [hardware/pcb](../hardware/pcb/README.md#firmware).
 
 > [!TIP]
 > The shell is on UART0 of the ESP32-S2 mini: **GPIO16 (TX)** and **GPIO17 (RX)**, 115200 baud. Connect a USB-UART adapter and open a serial terminal. The USB-C port of the board is for flashing only.
@@ -10,7 +10,7 @@ The motors are tested with the shell of the [firmware](../firmware/README.md); t
 > [!CAUTION]
 > Don't attach the hips while testing. All servos should be free to move without anything blocking them.
 
-1. Plug motor 0 into the correct port.
+1. Plug motor 0 into the correct port. On the Quadruped Power board motor 0 goes to header S1, motor 1 to S2, and so on up to motor 7 on S8.
 2. In the terminal, type `sesame servo 0 90` (short form: `0 90`).
 3. If the motor moves to centre and holds, unplug it and change to the next motor.
 4. Repeat this for all remaining servos with `sesame servo <number> 90`.

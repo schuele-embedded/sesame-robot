@@ -4,8 +4,8 @@ Sesame is designed to be printed in **PLA**. Most parts print without supports, 
 
 Note: There are 3 different top cover styles currently available. **Enclosed v91 is recommended** as it's the most modern design with magnetic hat mounts, covered display wires, and multicolor detail support. See [Top Covers](stl/top-covers/) for details on all styles.
 
-> [!NOTE]
-> **Battery Upgrade:** The internal frame design has been slightly altered to fit the new recommended battery (Bambu Lab 14500 Li-ion). If you have an older Sesame and want to upgrade to this battery, simply print the new internal frame and install it.
+> [!WARNING]
+> **Not yet adapted to the new electronics:** These are the parts of the original Sesame robot. Their internal frame fits a 2× 14500 battery pack, and their top covers do not fit the Quadruped Power board. See [hardware/pcb](../pcb/README.md#fit-in-the-printed-parts).
 
 ## Recommended Settings
 
