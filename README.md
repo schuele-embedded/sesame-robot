@@ -2,8 +2,7 @@
 ___
 ![License](https://img.shields.io/badge/License-APACHE2.0-yellow)
 ![Microcontroller](https://img.shields.io/badge/Microcontroller-ESP32-blue)
-![Firmware](https://img.shields.io/badge/Firmware-C%2B%2B-blue?logo=c%2B%2B)
-![IDE](https://img.shields.io/badge/IDE-Arduino-00979D?logo=arduino&logoColor=white)
+![Firmware](https://img.shields.io/badge/Firmware-Zephyr-7929D2?logo=zephyr&logoColor=white)
 ![GitHub stars](https://img.shields.io/github/stars/dorianborian/sesame-robot?style=social)
 ![GitHub forks](https://img.shields.io/github/forks/dorianborian/sesame-robot?style=social)
 
@@ -22,12 +21,18 @@ ___
 
 **Greetings, from your new best friend.**
 
+> [!NOTE]
+> This repository is a variant of the [Sesame Robot](https://github.com/dorianborian/sesame-robot) by Dorian Todd with two changes:
+> - **Power and PCB:** a 2S battery with USB-C charging and the *Quadruped Power v1.0* board replace the Sesame Distro Boards, see [hardware/pcb](hardware/pcb/README.md).
+> - **Firmware:** the Arduino firmware is replaced by the Zephyr port [sesame-zephyr](https://github.com/schuele-embedded/sesame-zephyr), included as the submodule [`firmware`](firmware).
+>
+> Clone with `git clone --recurse-submodules`, or run `git submodule update --init` in an existing clone.
+
 Sesame is an accessible Open-Source robotics project based on the ESP32 microcontroller system, with an emphasis on expression and movement. 
 This project is designed for makers and engineers of all skill levels! Sesame offers a dynamic platform designed to start working with walking robots. 
-To build a sesame robot, you will need basic soldering skills, $50-60 in hardware components, access to a 3D printer, and a basic understanding of Arduino IDE.
+To build a sesame robot, you will need basic soldering skills, $50-60 in hardware components, access to a 3D printer, and a working Zephyr build environment for the firmware.
 
-This repository contains the CAD design files, STL files, build and wiring guides, and the base/expanded firmware for the ESP32-based controller. 
-There is also some included debugging firmware that may be helpful in getting your Sesame up and running.
+This repository contains the CAD design files, STL files, build and wiring guides, and, as a submodule, the firmware for the ESP32-based controller.
 
 ## Features
 
@@ -55,9 +60,9 @@ Follow these steps to build your own Sesame Robot:
 
 ### 1. Gather Parts 
 Check the **[Bill of Materials (BOM)](hardware/bom/README.md)** for a complete list of required electronics and hardware.
-*   Microcontroller: Lolin S2 Mini (recommended for DIY builds), Sesame Distro Board V3 (Current, pre-flashed, supports Bambu Lab battery), V2 (legacy, USB-only), or ESP32-DevKitC-32E with Distro Board V1 (legacy)
+*   Microcontroller: Lolin S2 Mini on the [Quadruped Power v1.0 board](hardware/pcb/README.md)
 *   Actuators: 8x 180 Degree MG90 Servos
-*   Power: 5V 3A source (USB-C PD for S2 Mini and V2 Distro Board, or battery + buck converter; see BOM for the Bambu Lab 14500 7.4V 800mAh Li-ion Battery option)
+*   Power: 2S Li-Ion battery with BMS, USB-C charger module (IP2326) and a 5 V / 5 A UBEC
 
 ### 2. Print Parts 
 Download the STLs and follow the **[Printing Guide](hardware/printing/README.md)**.
@@ -68,8 +73,8 @@ Download the STLs and follow the **[Printing Guide](hardware/printing/README.md)
 Follow the **[Build Guide](docs/build-guide/README.md)** and **[Wiring Guide](docs/wiring-guide/README.md)** to assemble the frame and connect the electronics.
 
 ### 4. Flash Firmware 
-Upload the code from the **[Firmware Directory](firmware/README.md)**.
-*   Requires Arduino IDE
+Build and flash the code from the **[Firmware Directory](firmware/README.md)** (submodule).
+*   Requires Zephyr and the Zephyr SDK (`west build`, `west flash`)
 *   Configure WiFi AP settings
 
 ### 5. Create Animations 
@@ -127,9 +132,10 @@ The Companion App works with robots running the latest firmware with network mod
 [**> Go to Sesame Companion App Repository**](https://github.com/dorianborian/sesame-companion-app)
 
 ### Firmware
-The ESP32 firmware (`sesame-firmware-main.ino`) handles the kinematics, face display, and WiFi control interface.
+The firmware is [sesame-zephyr](https://github.com/schuele-embedded/sesame-zephyr), a port of the original Arduino firmware to Zephyr. It handles the movement sequences, face display, and WiFi control interface, and keeps the web page, HTTP interface and serial commands of the original.
 *   **Web UI:** Control the robot from your phone via the built-in Access Point.
-*   **Custom Faces:** Add your own bitmaps (guide in firmware docs).
+*   **Shell:** Control and calibrate the robot over a serial shell.
+*   **Runs on the PC:** Build for `native_sim` to try the firmware without a robot.
 
 <img width="80%" alt="sesame-firmware-preview" src="docs/images/preview-firmware.png" />
 

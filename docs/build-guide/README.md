@@ -39,17 +39,17 @@ Here's what a complete set looks like:
 **Phase 1 checklist**
 
 - [ ] All plastic parts printed, and cleaned up.
-- [ ] MG90 servos tested quickly on a servo tester or Arduino to catch DOA units.
-- [ ] Power plan decided (USB-C PD vs. battery + buck) and matching connectors sourced (2× 14500 Li-ion cells in a 2× AAA holder fit the stock battery cavity).
+- [ ] MG90 servos tested quickly on a servo tester to catch DOA units.
+- [ ] Battery, BMS, charger module and UBEC sourced as listed in the [BOM](../../hardware/bom/README.md).
 - [ ] Consumables stocked: solder, flux, heat-shrink, zip ties, M2 hardware.
 
 ## Phase 2: Electronics and Wiring
 
 **Goal:** Build 90% of the harness on the bench so the frame install is quick.
 
-1. Open the [wiring guide](../wiring-guide/README.md) and pick the section that matches your build (S2 Mini hand-wired, Distro Board V3/V2, or Distro Board V1 legacy).
+1. Open the [wiring guide](../wiring-guide/README.md) and assemble the Quadruped Power v1.0 board.
 2. Lay out every connector in the order shown on the wiring diagram before soldering; this keeps the data lines from getting crossed.
-3. Tin and solder the rails/buck converter first, then route signal wires. Leave generous length for the motors that terminate near the hips.
+3. Wire the power path first (BMS, charger, UBEC) and check it as described under bring-up in the wiring guide, then connect the signals. Leave generous length for the motors that terminate near the hips.
 4. This is optional but you can also label each servo lead (S0–S7) using tape flags as soon as it is soldered. Future you will thank you.
 
 > [!WARNING]
@@ -58,7 +58,7 @@ Here's what a complete set looks like:
 **Phase 2 checklist**
 
 - [ ] Harness built per your wiring diagram with all joints strain-relieved.
-- [ ] Buck converter trimmed to 5.1 V output and shrink-wrapped.
+- [ ] UBEC set to 5 V, output measured without load.
 - [ ] Servo leads labeled and loosely bundled by destination.
 - [ ] Power switch and OLED leads pre-cut but still un-soldered.
 
@@ -112,9 +112,7 @@ The next step is loading the OLED and power switch into the top cover. At this s
 
 <img src="assets/display-soldering.png" alt="display-soldering" width="70%">
 
-3. **Battery Connectors (Main Board):** Remove sheathing on the ends of the battery connector wires, tin them, and solder them to the battery pads on the main board in an L-shape pointing upwards. Make sure they do not go over the edge of the board, or the top cover won't fit.
-
-<img src="assets/battery-connector-solder.png" alt="battery-connector-solder" width="70%">
+3. **Battery Connectors (Main Board):** Solder the battery wires to J10 (AKKU) on the board. Make sure they do not go over the edge of the board, or the top cover won't fit.
 
 4. **Install Display:** Push the wired OLED display gently into its slot inside the top cover. Insert self-threading screws into the small screw holes beside the display to clamp it permanently in place.
 
@@ -152,17 +150,9 @@ Before dropping hardware in, trim or bundle any stray wires so nothing can flop 
 
 1. Pre-route any long wires upward so they naturally hug the future top cover.
 2. Lower the electronics harness into the cavity while keeping the USB port toward the rear.
-3. **S2 Mini build:** Screw the controller (and optional protoboard) directly into the frame using the provided mounting holes. If you built a small protoboard backplane, use the spare holes in the internal frame to secure it so the servo plugs are easy to reach later.
+3. Secure the board in the frame so the servo plugs are easy to reach later. The picture shows the original hand-wired S2 Mini build.
 
 <img src="assets/secure-electronics.png" alt="s2-secure-electronics" width="70%">
-
-4. **Distro Board V1 build (Legacy):** Install four M2.5 × 5 mm male-female standoffs to raise the Sesame Distro Board V1 so it clears the ESP32 DevKit. Then secure the assembly using the top screws.
-
-<img src="assets/secure-distro-board.png" alt="secure-distro-board" width="70%">
-
-5. **Distro Board V3/V2 build (Build Kits):** Mount by gently bringing cables towards the center nicely so that the main board can sit properly. Attach the main board to the internal frame. It has two mounting holes in the corner that you attach using self-threading screws.
-
-<img src="assets/secure-distro-boardv2.png" alt="secure-distro-boardv2" width="70%">
 
 > [!TIP]
 > Notch = front. USB port = back. Use these two cues any time the orientation feels ambiguous.
@@ -174,20 +164,9 @@ Before dropping hardware in, trim or bundle any stray wires so nothing can flop 
 > [!CAUTION]
 > Never run calibration with joints attached. A misaligned horn can stall or strip a servo instantly. All motor shafts should be free spinning at this point.
 
-**For S2 Mini and Distro Board V1 (Legacy) Builds:**
-
 1. Inspect the harness to ensure no bare conductors can short during testing. Add heat-shrink or tape where needed.
-2. Connect a reliable USB-C cable and flash `sesame-motor-tester.ino` from the [debugging-firmware](../../firmware/debugging-firmware/) folder using Arduino IDE. If you have never flashed an ESP32 before, pause here and follow a quick tutorial so you are comfortable resetting/entering boot mode.
-3. Open [Motor testing guide.](../../hardware/Motor-testing/README.md)
-
-**For Distro Board V3/V2 (Build Kits):**
-If you are using a V3 or V2 Board from a Build Kit, it comes **pre-flashed** with the Sesame firmware! There is no need to plug into a computer and use Arduino IDE to flash firmware.
-
-1. **Power Up:** Plug the board into a strong USB power supply (fast chargers for phones or laptop chargers work great). Note: If you are using the V2 Distro board, it currently has instabilities with the battery system and won't work on batteries, you must plug via USB-C.
-2. **Connect to Portal:** Check the Wi-Fi networks on your phone or computer. The Sesame board will create an access point. Connect to it to open the controller portal. (If on desktop and the portal doesn't show, go to `sesame-root.local` in your browser. Mobile is recommended.)
-3. **Initialize PWM:** Tap the "Standby" button in the portal to initialize the PWM channels. The moment you plug a motor in, it will go to its correct active position.
-
-**General instructions continuing:**
+2. Build and flash the firmware as described in [firmware/README.md](../../firmware/README.md). To flash, put the S2 Mini into download mode: hold button **0**, press **RST**, release **0**.
+3. Test the motors one by one with the [motor testing guide](../../motor-testing/README.md), or use the controller portal: connect to the Wi-Fi access point of the robot and tap "Stand".
 
 4. **Refer to Diagram:** Use the diagram below to associate motor numbers with their physical position. Ensure the frames are roughly oriented correctly.
 
@@ -215,7 +194,7 @@ Now we attach the joints while the motors are turned on and holding their "Stand
 
 Now to clean up the robot and secure everything.
 
-1. **Battery Connections:** Insert the battery wires into the screw terminal on the board and use a flathead screwdriver to tighten them securely.
+1. **Battery Connections:** Connect the battery, BMS, switch and UBEC to the board as shown in the [wiring guide](../wiring-guide/README.md).
 2. **Wire Routing:** Flip the robot over. There are channels for all the wires on the underside. Securely press all of the wires into these channels.
 3. **Bundling:** Separate the wires gently into two groups (left and right). Wrap a zip tie around each bundle, fold it once, and tighten the zip tie to create a tight bundle. This helps the top cover fit seamlessly.
 
@@ -224,9 +203,6 @@ Now to clean up the robot and secure everything.
 <img src="assets/zip-tie-bundles.png" alt="zip-tie-bundles" width="70%">
 
 4. **Testing the Switch:** Make sure the batteries are charged and insert them. Flip the switch and check if the Wi-Fi network appears or if the display lights up. If things aren't working, double-check connections.
-
-> [!NOTE]
-> **V2 Board Owners:** If you are using the V2 Distro board from a kit, there are instabilities with the battery system that prevent reliable battery usage. You must run your Sesame via USB-C (fast charger / laptop charger) for now. A free V3 Distro board will be provided to pre-order kit buyers!
 
 5. **Top Cover:** Gently pack all the bundles in and slowly press the top cover down onto the electronic components. Be very gentle to avoid shorting or disconnecting anything.
 6. **Securing Top Cover:** Hold the whole robot together and insert the M2 self-threading screws into the bottom of the frame where they thread securely into the mounting holes for the top cover.
@@ -250,7 +226,7 @@ Now to clean up the robot and secure everything.
 - [ ] Top and bottom covers installed.
 
 > [!TIP]
-> A common issue on battery power (if you upgrade) is that your Sesame robot will crash on movement. Setting the motor current delay higher in the settings may help, but upgrading to a Lithium Polymer (LiPo) cell often solves it for advanced users!
+> If the robot resets on movement, set the motor current delay higher in the settings and check the UBEC output and the buffer capacitor C2.
 
 Great job! The hardware is complete.
 
@@ -263,14 +239,12 @@ Now we just need to do a few checks to make sure everything is working and we ca
 **Sanity checks**
 
 1. Toggle the power switch (if you installed a battery) and confirm it fully disconnects the pack.
-2. Confirm the USB-C port is accessible for future firmware updates.
+2. Confirm the USB-C ports of the ESP (flashing) and of the charger module (charging) are accessible.
 3. Inspect the OLED wiring one last time to ensure SDA/SCL aren’t swapped.
 
-**Flash production firmware (For DIY / S2 Mini / Distro V1)**
-If you are using the V2 Build kit board, you can skip this step! It is pre-flashed.
+**Final function check**
 
-1. Choose the code variant from the firmware folder. Customize pin definitions if you're using a different ESP32.
-2. Use Arduino IDE to flash the full firmware bundle (motors + faces). Detailed notes live in [firmware/README.md](../../firmware/README.md).
-3. Connect to Sesame’s Wi-Fi AP, load the control page, and trigger a pose to verify everything moves as expected.
+1. The firmware is already on the board from the calibration step. Detailed notes live in [firmware/README.md](../../firmware/README.md).
+2. Connect to Sesame’s Wi-Fi AP, load the control page, and trigger a pose to verify everything moves as expected.
 
 That’s it. You’ve built Sesame! From here you can design new poses in [Sesame Studio](https://github.com/dorianborian/sesame-studio) or tweak the hardware per [hardware/README.md](../../hardware/README.md), or whatever you want!

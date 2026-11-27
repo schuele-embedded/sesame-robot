@@ -1,180 +1,94 @@
-# PCB Schematics
+# Power Concept and PCB
 
-Electronic schematics and PCB designs for the Sesame Robot Project. There are two versions of the Sesame Distro Board available: V3.1 (current), V2 (legacy), and V1 (legacy).
+Power supply concept and carrier board for the robot: **Quadruped Power v1.0**.
 
-> [!NOTE]
-> **For Sesame Build Kits:** All Sesame Build Kits include a pre-flashed Sesame Distro Board V3 (or earlier V2), so you don't need to order or assemble a board separately.
+It replaces the Sesame Distro Boards (V1, V2, V3.1) of the original project. Those files are no longer in this repository; they are available in [dorianborian/sesame-robot](https://github.com/dorianborian/sesame-robot).
 
-> [!TIP]
-> **Building from Scratch?** If you're building a Sesame Robot from scratch, we recommend using the **S2 Mini with hand wiring approach** for the easiest assembly experience. The V2/V3 distro boards use advanced SMD components that require specialized soldering skills or PCB assembly services.
+<img src="power-v1/Quadruped_Power_v1_Vorschau.png" alt="Quadruped Power v1.0 board preview" width="70%">
 
----
+## Concept
 
-## Sesame Distro Board V3.1 (Current)
+A 2S Li-Ion pack is charged over USB-C without an external charger and feeds a 5 V rail that is strong enough for eight servos.
 
-The **Sesame Distro Board V3.1** is the latest version and features:
+```
+USB-C 5 V / 2 A ──▶ IP2326 charger (8.4 V) ──▶ 2S BMS (protection, balancing) ◀──▶ 2S battery 6.0–8.4 V
+                                                    │
+                                               Switch S1 (≥ 5 A)
+                                                    │ VBAT_SW
+                          ┌─────────────────────────┤
+                 Divider 100k / 33k            UBEC 5 V / 5 A
+                          │ BAT_ADC                 │ +5V ──▶ 8× MG90S (buffer: 1000 µF)
+                          ▼                    Schottky D1
+                   ESP32-S2 mini GPIO3              │ 5V_ESP
+                                                    ▼
+                                         ESP32-S2 mini VBUS ──3V3──▶ OLED SSD1315
+```
 
-- **ESP32-S3 Processor**
-- **USB-C PD 12V** (requires high quality PD charger cable)
-- **Bambu Lab 14500 Battery Connector** for cheap and effective battery powering (priority feature)
-- One-click order link via PCBway: [Order On PCBway!](https://www.pcbway.com/project/shareproject/Sesame_Distro_Board_V3_377de6fe.html)
-- Limited stock of pre-assembled units: [Full Contact Engineering](https://fullcontactengineering.com/products/sesame-distro-board-v3-pcb)
-  *Note: Due to time constraints, the USB-C PD 12V negotiation chip is slightly untested, so a high quality PD cable is necessary.*
+| Property | Design |
+| --- | --- |
+| Battery | 2S Li-Ion (2× 18650) or 2S LiPo, 7.4 V nominal, 6.0–8.4 V |
+| Charging | USB-C, 5 V supply ≥ 2 A, IP2326 charger module, about 1–1.5 A charge current |
+| Protection | 2S BMS with balancing (over-/under-voltage, overcurrent, short circuit), common port type |
+| Servo supply | UBEC 5 V / 5 A, 1000 µF buffer capacitor at the servo header |
+| Logic | ESP32-S2 mini on VBUS through a Schottky diode, OLED on the 3V3 pin of the ESP |
+| Monitoring | Divider 100 kΩ / 33 kΩ on GPIO3, warning at 7.0 V, shutdown at 6.6 V |
 
-### V3 Initial Release Issues and V3.1 Fixes
+Why it is built this way:
 
-When the initial V3 Distro boards were released, users experienced significant connectivity and power issues, including constant disconnections, firmware flashing failures, and crashes when servos were plugged in. These problems were traced to two main design flaws:
+- **2S instead of 1S:** all eight servos draw holding current while standing and 1.5–3 A while walking. A 1S pack with a step-up module is at its limit there; the voltage drops and the ESP resets.
+- **Switch between BMS and UBEC:** the charger sits directly on the BMS, so the pack charges with the robot switched off and the load does not disturb end-of-charge detection.
+- **Diode in front of the ESP:** the USB-C port of the ESP stays usable for flashing. The diode keeps USB 5 V and the servo rail from feeding each other. About 4.6–4.7 V arrive at VBUS.
+- **Software monitoring in addition to the BMS:** the BMS cuts off hard on deep discharge and the robot simply drops. The firmware can warn earlier and sit the robot down first.
 
-1.  **USB Signal Interference:** The Power Delivery (PD) chip was directly connected to the USB data lines. This caused interference with the ESP32-S3 data lines when plugged into a standard PC USB port, leading to continuous disconnects and reconnects.
+The full concept with schematic, current budget, runtime estimates, BOM, bring-up procedure and safety notes is in [`power-v1/Quadruped_Stromversorgung_Konzept.pdf`](power-v1/Quadruped_Stromversorgung_Konzept.pdf) (German).
 
-2.  **Reversed Battery Polarity:** The battery connector footprint on the board layout was designed incorrectly, with the positive (+) and negative (-) terminals flipped. Consequently, the battery could not properly power the board, forcing reliance on the computer's USB port. Standard USB ports could not supply enough power to drive the servos, resulting in brownouts and crashes whenever a servo was connected.
+## Board
 
-For users with the original V3 board, a temporary fix involved manually cutting two traces to isolate the PD chip and desoldering/flipping the battery connector.
+Two-layer board, 66.1 × 46.1 mm, 1.6 mm, through-hole parts only. Four mounting holes, with a cutout under the antenna of the ESP32-S2 mini.
 
-**Fixed in Distro Board V3.1:** All of these issues have been fully resolved in Distro Board V3.1. The updated design corrects the trace routing and battery connector polarity, ensuring new boards function as intended without requiring manual modifications.
+On the board:
 
-### How to Fix Your V3 PCB
+| Ref | Part | Notes |
+| --- | --- | --- |
+| U4 | ESP32-S2 mini (Lolin) | Plugs onto the board, USB-C stays accessible |
+| J2–J9 | 8× servo header, 3-pin | Marked S1–S8, pin order `−` / `+` / `S` |
+| J10 | AKKU | Switched battery voltage (`VBAT_SW`) and ground |
+| J11 | UBEC IN | To the input of the UBEC |
+| J12 | UBEC OUT | 5 V from the UBEC |
+| J13 | OLED | `GND` / `VCC` / `SCL` / `SDA` |
+| R1, R2, C1 | 100 kΩ, 33 kΩ, 100 nF | Battery voltage divider and filter |
+| C2 | 1000 µF, 16 V | Buffer for the servo rail |
+| D1 | 1N5819 (or SS14) | Decouples the servo rail from the VBUS pin of the ESP |
 
-If you have an original V3 board, you can manually fix it by following these steps:
+Wired off-board: battery, BMS, IP2326 charger module, switch S1 and the UBEC.
 
-1.  **Cut the USB Data Line Traces:** Using a sharp hobby knife or snips, carefully cut the two traces or pins connecting the PD chip to the USB data lines. The location of these traces is highlighted in the image below.
+### Pins
 
-2.  **Flip the Battery Connector:** Desolder the battery connector, rotate it 180 degrees, and solder it back onto the board. This will correct the polarity.
-
-**After you cut the traces, you must put the board in download mode!** Enable download mode by holding down the BOOT button, keeping it held, then plugging the board into your computer. Keep holding the boot button for two seconds, then release the boot button. This will place the board in download mode.
-
-It will continue to boot loop if you do not put it into download mode!
-
-<img src="distro-v3.1/assets/pcbv3-fix.png" alt="V3 PCB Fix Guide" width="30%">
-(click the image to enlarge)
-
-### V3.1 Board Details and Schematics:
-
-<img src="distro-v3.1/assets/pcb-v3.1-close.png" alt="Sesame Distro Board V3.1 Close-up" width="50%">
-
-<img src="distro-v3.1/assets/Schematic_Sesame-Distro-Board-V3.1.png" alt="Schematic_Sesame-Distro-Board-V3.1" width="50%">
-
-<img src="distro-v3.1/assets/pcb-v3.1.png" alt="Sesame Distro Board V3.1 Layout" width="50%">
-
-### V3 Files Available
-
-All files are located in the [`distro-v3.1/`](distro-v3.1/) directory:
-
-- **Schematic source:** `SCH_Sesame-Distro-Board-V3.1.json` - EasyEDA source design file for the V3.1 schematic
-- **Gerber file:** `Gerber_Sesame-Distro-Board-V3.1.zip` - For PCB fabrication
-- **BOM file:** `BOM_Sesame-Distro-Board-V3.1.csv` - Bill of materials for SMD components
-- **Pick-and-Place file:** `PickAndPlace_PCB_Sesame-Distro-Board-V3.1.csv` - Component placement data for assembly
-
-## Sesame Distro Board V2 (Legacy)
-
-The **Sesame Distro Board V2** is an older version. *Major instabilities on battery power (brownouts due to buck converter handling) restrict this to USB only, or you must bypass the chip by soldering a separate buck converter directly to the power line. I may have extra V3 boards to send to those who ordered V2.*
-
-### V2 Assembly Options (Legacy)
-
-The V2 board consists entirely of SMD (surface-mount) components, which are **advanced to hand solder**. We recommend:
-
-1. **PCB Assembly Service (Recommended):** Use [PCBway&#39;s PCB assembly service](https://www.pcbway.com/pcb-assembly.html) to have the board professionally assembled. Upload the Gerber, BOM, and Pick-and-Place files to their assembly service.
-2. **Hand Soldering (Advanced Only):** Only attempt hand soldering if you're experienced with SMD components and have the proper tools (hot air station, fine-tip soldering iron, flux, etc.).
-
-### V2 Files Available
-
-All files are located in the [`distro-v2/`](distro-v2/) directory:
-
-- **Schematic source:** `SCH_Sesame-Distro-Board-V2_2026-03-06.json` - EasyEDA source design file for the V2 schematic
-- **Gerber file:** `Gerber_Sesame-Distro-V2_PCB.zip` - For PCB fabrication
-- **BOM file:** `BOM_Sesame-Distro-V2.csv` - Bill of materials for SMD components
-- **Pick-and-Place file:** `PickAndPlace_PCB_Sesame-Distro-V2.csv` - Component placement data for assembly
-
-### PCBway / JLCPCB Sourcing Notes
-
-When uploading the BOM to PCBway or JLCPCB for assembly, note the following three components that require special handling:
-
-| Designator     | Issue                                                                                                                                         | Corrected Part       | LCSC #                                                   |
-| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | -------------------------------------------------------- |
-| `U5`, `U7` | **Solder Pads** — these are copper pads only, no physical component is needed. Remove these lines from the BOM when ordering assembly. | N/A                  | N/A                                                      |
-| `5-12V`      | 2-pin 3.5 mm screw terminal. Original part `1984617` (Phoenix Contact) cannot be sourced.                                                   | `XY302V-3.5-2P`    | [C784940](https://www.lcsc.com/product-detail/C784940.html) |
-| `JST-XH`     | 4-pin JST XH connector. Original `JST-XH-4-PIN` cannot be sourced.                                                                          | `B4B-XH-A(LF)(SN)` | [C144395](https://www.lcsc.com/product-detail/C144395.html) |
-
-The BOM CSV has already been updated with the corrected parts. The solder-pad rows are marked **"No Part Required"** in the Name field so they are easy to identify and exclude.
-
----
-
-## Sesame Distro Board V1 (Legacy)
-
-> [!CAUTION]
-> The Sesame Distro Board V1 is now **phased out** but still supported. V1 has some limitations: it won't run on tethered power (e.g., USB-C) and is harder to assemble than other options. V1 is still supported with wiring guides and firmware and works on battery power. If you have a V1 board, you can still use it successfully.
-
-The Distro Board V1 pairs with the ESP32-DevKitC-32E.
+| Pin | Function | Net |
+| --- | --- | --- |
+| VBUS | 5 V input | `5V_ESP`, from the UBEC rail through D1 |
+| 3V3 | 3.3 V output | Supplies the OLED |
+| GPIO3 | ADC1_CH2 | `BAT_ADC`, battery voltage × 33/133 (8.4 V gives 2.08 V) |
+| GPIO4 … GPIO11 | PWM | `SIG1` … `SIG8`, servo headers S1 … S8 |
+| GPIO33 / GPIO35 | I²C SDA / SCL | OLED |
 
 > [!IMPORTANT]
-> **ESP32 Pin Header Requirement:** The distro board V1 stacks on top of the ESP32-DevKitC-32E, so you need an ESP32 board **without pre-soldered pin headers**. If your board came with headers already soldered on the top, you will need to desolder all of the headers and flip them to the bottom side of the ESP32 board so the distro board can mount on top.
+> The servo pins differ from the original S2 Mini wiring (GPIO 1, 2, 4, 6, 8, 10, 13, 14), which is what the `esp32s2_lolin_mini` overlay of the [firmware](../../firmware) still uses. The firmware needs an overlay for this board with the servos on GPIO4–11, and a battery monitor on GPIO3, before it runs on it.
 
-### V1 Board Schematic:
+## Files
 
-<img src="distro-v1/Schematic_Sesame-Distro-Board.png" alt="Schematic_Sesame-Distro-Board" width="70%">
+All files are in [`power-v1/`](power-v1/):
 
-### V1 Files Available
-
-All files are located in the [`distro-v1/`](distro-v1/) directory.
-
----
-
-## PCBway Sponsorship
-
-**PCBway Sponsorship**
-
-This project was sponsored by [PCBway](https://www.pcbway.com/), who manufactured the custom distro boards. PCBway offers high-quality PCB fabrication services with fast turnaround times and excellent customer support.
-
-If you're building your own Sesame Robot, PCBway is a great option for getting professional-quality PCB fabrication and assembly services at reasonable prices:
-
-- **PCB Fabrication:** Upload Gerber files to get boards manufactured
-- **PCB Assembly:** Upload Gerber, BOM, and Pick-and-Place files for fully assembled boards (recommended for V2)
-
-<img src="pcbs.png" alt="pcbs-from-pcbway" width="70%">
-
----
+| File | Content |
+| --- | --- |
+| `Quadruped_Stromversorgung_Konzept.pdf` | Concept, schematic (2 sheets), pin assignment, BOM, bring-up, safety |
+| `Quadruped_Power_v1_Vorschau.png` | Board preview |
+| `Quadruped_Power_v1_Gerber.zip` | Gerber and drill files for fabrication |
+| `Quadruped_Power_v1_Druckvorlage_1zu1.pdf` | Copper layer at 1:1 scale, for etching the board yourself |
+| `kicad/Quadruped_Power_v1.kicad_pcb`, `.kicad_pro` | KiCad 7 board and project |
 
 ## How to Order
 
-### Ordering V3 Boards (Current)
+Upload `power-v1/Quadruped_Power_v1_Gerber.zip` to a PCB manufacturer and order a standard two-layer board, 1.6 mm. No assembly service is needed; every part is through-hole and soldered by hand.
 
-**Option 1: Pre-assembled Units (Recommended)**
-Depending on stock availability, you can buy fully populated, pre-flashed boards directly from [Full Contact Engineering](https://fullcontactengineering.com/products/sesame-distro-board-v3-pcb).
-
-**Option 2: PCBway Assembly Service**
-
-1. Go to [PCBway's Shared Project Page for V3.1](https://www.pcbway.com/project/shareproject/Sesame_Distro_Board_V3.1_link_goes_here.html) (Awaiting V3.1 specific link)
-2. Add to cart to order the boards fully assembled!
-
-**Option 3: Manual PCBway Assembly Service Upload**
-
-1. Go to [PCBway's PCB Assembly service](https://www.pcbway.com/pcb-assembly.html)
-2. Upload the Gerber file: `distro-v3.1/Gerber_Sesame-Distro-Board-V3.1.zip`
-3. Upload the BOM file: `distro-v3.1/BOM_Sesame-Distro-Board-V3.1.csv`
-4. Upload the Pick-and-Place file: `distro-v3.1/PickAndPlace_PCB_Sesame-Distro-Board-V3.1.csv`
-5. Confirm board specifications and component availability
-
-### Ordering V2 Boards (Deprecated)
-
-**Option 1: PCB Assembly Service (Recommended)**
-
-1. Go to [PCBway&#39;s PCB Assembly service](https://www.pcbway.com/pcb-assembly.html)
-2. Upload the Gerber file: `distro-v2/Gerber_Sesame-Distro-V2_PCB.zip`
-3. Upload the BOM file: `distro-v2/BOM_Sesame-Distro-V2.csv`
-4. Upload the Pick-and-Place file: `distro-v2/PickAndPlace_PCB_Sesame-Distro-V2.csv`
-5. Confirm board specifications and component availability
-6. Place your order to receive fully assembled boards
-
-**Option 2: Fabrication Only (For Advanced Users)**
-
-1. Download the Gerber file from [`distro-v2/Gerber_Sesame-Distro-V2_PCB.zip`](distro-v2/Gerber_Sesame-Distro-V2_PCB.zip)
-2. Upload to [PCBway](https://www.pcbway.com/) or another PCB manufacturer
-3. Confirm board specifications in the preview
-4. Order the bare PCBs and hand-solder SMD components yourself (advanced)
-
-### Ordering V1 Boards (Legacy)
-
-1. Download the Gerber file from [`distro-v1/Gerber_Sesame-Distro-Board_PCB_Sesame-Distro-Board_V1.zip`](distro-v1/Gerber_Sesame-Distro-Board_PCB_Sesame-Distro-Board_V1.zip)
-2. Upload to [PCBway](https://www.pcbway.com/) or another PCB manufacturer
-3. Confirm board specifications in the preview
-4. Place your order to receive bare V1 boards
+The parts are listed in the [BOM](../bom/README.md), the connections in the [wiring guide](../../docs/wiring-guide/README.md).

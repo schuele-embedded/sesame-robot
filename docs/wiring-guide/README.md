@@ -1,146 +1,118 @@
 # Wiring Guide
 
-Complete wiring guides for the Sesame Robot.
+Wiring for the robot with the **Quadruped Power v1.0** board. The board carries the ESP32-S2 mini, the servo headers and the small parts; the battery, BMS, charger, switch and UBEC are wired to it.
+
+The schematic (two sheets) is in the [power concept](../../hardware/pcb/power-v1/Quadruped_Stromversorgung_Konzept.pdf) (German), the board is described in [hardware/pcb](../../hardware/pcb/README.md).
+
+<img src="../../hardware/pcb/power-v1/Quadruped_Power_v1_Vorschau.png" alt="Quadruped Power v1.0 board" width="70%">
 
 ---
 
-## Choosing a Wiring Approach
+## Power Path
 
-The project supports multiple wiring strategies that suit different build constraints:
+```
+USB-C ─▶ IP2326 charger ─▶ BMS P+/P− ◀─▶ 2S battery (B+, BM, B−)
+                              │
+                           Switch S1
+                              │
+                        J10 AKKU ─▶ J11 UBEC IN ─▶ UBEC ─▶ J12 UBEC OUT ─▶ servos, ESP, OLED
+```
 
-- **Lolin S2 Mini / hand wiring (RECOMMENDED FOR DIY BUILDS):** Uses a Lolin S2 Mini, loose headers, and point-to-point wiring. It is the lowest-cost option, easy to source, supports USB-C PD for tethered power, but demands patience to keep the harness tidy and leaves less room for mistakes. **Critical: Use 30AWG wire for data lines and 22AWG for power—larger gauge wire will make assembly nearly impossible.**
-- **Sesame Distro Board V3 (INCLUDED IN NEW BUILD KITS):** The latest custom PCB with SMD components (V2 is also supported but legacy and limited to USB power due to battery brownouts), supports both USB-C PD and battery power. Pre-flashed and included with all Sesame Build Kits. Advanced to hand-solder; professional assembly recommended if ordering separately.
-- **Sesame Distro Board V1 / ESP32-DevKitC-32E (LEGACY):** Uses the custom Distro Board V1 PCB stacked on an ESP32-DevKitC-32E. Now phased out but still supported. V1 has known limitations and cannot run on tethered USB-C power (battery + buck converter required).
-
-Pick the approach that matches your component availability and comfort with managing wire bundles; the remainder of this guide dives into both workflows.
-
-## How to wire the Lolin S2 Mini / Hand Wiring
-
-The Lolin S2 Mini method is a traditional protoboard build. Consult the S2 Mini wiring diagram below while reading this section; it captures every motor, sensor, OLED, and button lead even if the photos only show a subset of the connections. Expect a high connection count, so plan wire lengths and colors before soldering to avoid confusion later.
-
-<img src="s2-mini-wiring-guide-new.png" alt="S2 Mini wiring diagram" width="70%">
-
-*Credit to @captianeverypowersr on Discord for the new S2 mini guide.*
-
-### Prep
-
-1. **Secure and tin** all of the connections on the board before starting
-2. To connect all the 3-pin headers together and to the board, first attach them to a small section of protoboard
-
-<img src="assets/proto-headers.png" alt="proto-headers" width="70%">
-
-### Building Power and Ground Rails
-
-1. Solder one wire to one end of the pins, then guide it along and remove the insulation
-2. Solder this exposed wire to every middle pin (this creates the **5V rail**)
-3. Do the same for the ground lane (this creates the **ground rail**)
-
-<img src="assets/proto-power-rails.png" alt="proto-power-rails" width="70%">
-
-### Data Lines
-
-You can now cut eight equal-length wires for data connections.
-
-**Wire Recommendations:**
-
-- **Data lines:** 30AWG silicone wire
-- **Power and ground:** 22AWG silicone wire
-- **Important:** Things will get super cluttered if you use large gauge wire
-
-<img src="assets/proto-datalines.png" alt="proto-data-lines" width="70%">
-
-Alongside the eight motor data leads, the diagram also calls out the OLED connections that branch from the microcontroller.
-
-### Packing Electronics
-
-When packing electronics into the frame, it's difficult with the hand wiring setup because there are a lot of stray wires. My advice is to work slowly and methodically:
-
-1. Group wires with similar destinations
-2. Use zip ties and heat shrink tubing to make them as compact as possible
-3. Consider connecting the power switch after finishing most other wiring, since it's attached to the top cover
-
-<img src="assets/wire-managment.png" alt="wire-managment" width="70%">
-
-### Safety and Testing
+| From | To | Wire |
+| --- | --- | --- |
+| Cells | BMS `B+`, `BM`, `B−` | 0.5 mm² (AWG 20) |
+| IP2326 `OUT+` / `OUT−` | BMS `P+` / `P−` | 0.5 mm² |
+| BMS `P+` | Switch S1 | 0.5 mm² |
+| Switch S1 | J10 AKKU `+` | 0.5 mm² |
+| BMS `P−` | J10 AKKU `−` | 0.5 mm² |
+| J11 UBEC IN `+` / `−` | UBEC input | 0.5 mm² |
+| UBEC output | J12 UBEC OUT `+` / `−` | 0.5 mm² |
 
 > [!CAUTION]
-> Do not solder and de-solder connections with power connected!
+> System ground is `P−` of the BMS. Connect `B−` only to the cell, never to ground, otherwise the protection of the BMS is bypassed.
 
-**Before powering on:**
+- The charger sits directly on the BMS, in front of the switch. Charge with S1 **off** and a supply of at least 5 V / 2 A.
+- Set the UBEC to 5 V with its jumper and measure the output before anything is connected to it.
+- If the IP2326 module does not charge with a C-to-C cable, it lacks the 5.1 kΩ CC resistors: use an A-to-C cable.
+- Keep the wires in the power path short. Signal wires may be thin.
 
-- Double check your power and ground lines before turning the robot on
-- Make sure to cover any exposed wires as they can touch the pin headers and fry the ESP32 (especially when cramming the cover on)
+## Board Assembly
+
+1. Solder R1 (100 kΩ), R2 (33 kΩ) and C1 (100 nF).
+2. Solder D1 with the ring (cathode) towards the VBUS pin of the ESP.
+3. Solder the servo headers J2–J9 and the connectors J10–J13.
+4. Solder C2 (1000 µF) and check its polarity; the `+` mark is on the board.
+5. Mount the ESP32-S2 mini with its antenna over the cutout and the USB-C port towards the board edge.
+
+## Servos
+
+Plug the servos into S1–S8. The pin order on the board is `−` / `+` / `S`:
+
+| MG90S wire | Pin |
+| --- | --- |
+| Brown | `−` (GND) |
+| Red | `+` (+5 V) |
+| Orange | `S` (signal) |
+
+| Header | S1 | S2 | S3 | S4 | S5 | S6 | S7 | S8 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| GPIO | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 |
+
+Which leg goes to which header is defined by the firmware overlay for this board, see the note in [hardware/pcb](../../hardware/pcb/README.md#pins).
+
+## OLED
+
+Connect the display to J13:
+
+| J13 | OLED |
+| --- | --- |
+| `GND` | GND |
+| `VCC` | VCC (3.3 V from the ESP) |
+| `SCL` | SCL (GPIO35) |
+| `SDA` | SDA (GPIO33) |
 
 > [!TIP]
 > To make fishing out the wires for the OLED display easier, you can temporarily twist them together into a group and then guide them through the opening in the top cover.
 
----
+## Bring-Up
 
-## How to wire the Sesame Distro Board V1 / ESP32-DevKitC-32E
+Follow this order the first time; each step is checked before the next part is connected.
 
-### Overview
+1. Measure the cells one by one: same type, less than 0.1 V difference.
+2. Connect the BMS in the order given by the seller (usually `B−`, `BM`, `B+`). The battery voltage should be present between `P+` and `P−`. If it reads 0 V, plug in the USB charger briefly; that activates many BMS boards.
+3. Connect the charger to `P+` / `P−`, plug in USB-C and check that the charge LED is on and the voltage rises.
+4. Switch S1 on and measure the UBEC output without load: 5.0 V ± 0.1 V.
+5. Plug in the ESP without servos: about 4.6–4.7 V at VBUS, the ESP starts.
+6. Connect the OLED.
+7. Plug in the servos one at a time and move them to centre before mounting the legs, see [motor testing](../../motor-testing/README.md).
+8. Run all servos for a few minutes, then touch the UBEC and the BMS: warm to the touch is fine.
 
-> [!CAUTION]
-> UPDATE 1/20/26: Upon further testing, the Sesame distro board V1 will work, but it has a few issues that make it a little harder to assemble and will not run on teathered power (eg. USB C). Until V2 is released, I recommend using the S2 Mini / Hand Wiring approach. If you ordered a distro board V1, it will still be supported with wiring guides and firmware for the foreseeable future <3.
-
-This option provides a cleaner, more organized wiring solution.
-Consult the distro-board wiring diagram below for exact connection locations.
-
-> [!IMPORTANT]
-> **ESP32 Pin Header Requirement:** The distro board V1 stacks on top of the ESP32-DevKitC-32E, so you need an ESP32 board **without pre-soldered pin headers**. If your board came with headers already soldered on the top, you will need to desolder all of the headers and flip them to the bottom side of the ESP32 board so the distro board can mount on top.
-
-<img src="distro-board-wiring-guide.png" alt="distro-board wiring diagram" width="70%">
-
-### Component Installation
-
-**Optional components** (you can solder directly to pads instead):
-
-- 4-pin JST connector
-- 2-pin screw terminal
-
-**Pin header installation tip:** If you're having difficulties keeping the pin headers in place to solder, try placing them in a protoboard first, then transferring them over.
-
-### Buck Converter Setup
-
-A buck converter takes any voltage (5V-12V) and drops it to a stable 5V for the motors and ESP32.
-
-**If using a battery:**
-
-1. Make sure to solder the buck converter enable pads
-2. The buck converter is **required** for battery operation
-3. A Bambu Lab 14500 7.4V 800mAh Li-ion Battery fits the latest internal frame perfectly. V3 requires soldering a XH2.54 pigtail directly to the board.
-
-**Alternative power options:**
-
-- If you're using a benchtop supply or have another regulated 5V source
-- You can override the buck converter and take voltage directly from the screw terminal by soldering the override pads
-
-### Battery Connection
+## Safety
 
 > [!CAUTION]
-> If your battery has an XT30 or JST RCY connector, don't cut it off and wire the battery directly to the distro board! This is unsafe and means you can't charge your battery anymore.
+> Do not solder and de-solder connections with power connected!
 
-**Proper method:**
+- Never short Li-Ion or LiPo cells. Cover every bare solder joint with heat-shrink tubing.
+- Do not charge unattended or on a flammable surface.
+- Do not use swollen, damaged or deeply discharged cells.
+- Do not solder directly to 18650 cells: use a holder or cells with spot-welded tabs.
+- Optionally add a 5 A fuse directly after `P+`.
+- Do not wrap the UBEC and the BMS completely; they get warm under continuous load.
 
-1. Get a female XT30 or JST RCY connector (matching your battery)
-2. Wire it to two wires that lead to the power terminal
-3. This allows you to safely connect and disconnect the battery
+## Without the PCB
 
-**Note on Battery Connectors:**
-- **Always remove the 10440 cells from the holder and recharge them separately using a proper Li-ion charger.** Most AAA holders do not support safe Li-ion charging and attempting to charge in-holder can be dangerous.
+The same circuit can be built on a perfboard of about 5 × 7 cm. Build the servo header block with a common +5 V and ground rail as shown below, place C2 directly at this block and wire the signals according to the pin table above.
 
-### Sourcing the Distro Board
+<img src="assets/proto-headers.png" alt="proto-headers" width="70%">
 
-The Sesame Distro Board V1 is a custom PCB designed specifically for this project. It mounts on top of a ESP32-DevKitC-32E.
+<img src="assets/proto-power-rails.png" alt="proto-power-rails" width="70%">
 
-More information is avalible in the [PCB](../../hardware/pcb/README.md) section of the documentation.
+<img src="assets/proto-datalines.png" alt="proto-data-lines" width="70%">
 
----
+## Packing Electronics
 
-## General Wiring Tips
+1. Group wires with similar destinations.
+2. Use zip ties and heat-shrink tubing to make them as compact as possible.
+3. Connect the power switch after most other wiring is finished, since it is attached to the top cover.
 
-- Work slowly and methodically
-- Test connections before applying power
-- Keep wire runs as short and neat as possible
-- Label wires if helpful for troubleshooting
-- Take photos during assembly for reference
+<img src="assets/wire-managment.png" alt="wire-managment" width="70%">
