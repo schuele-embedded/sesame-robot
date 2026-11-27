@@ -2,6 +2,9 @@
 
 Complete build guide for the Sesame Robot Project.
 
+> [!WARNING]
+> This guide and its photos describe the mechanical assembly of the original Sesame robot. The Quadruped Power board and the 2S battery of this variant do not fit the original top cover and battery cavity, see [hardware/pcb](../../hardware/pcb/README.md#fit-in-the-printed-parts).
+
 Use this walkthrough alongside the BOM, wiring guide, and printing notes to stay organized. The table below previews each phase, its goal, and the doc to reference if you get stuck.
 
 | Phase                     | Goal                                  | Est. Time     | Key References                                                                                 |
@@ -165,7 +168,7 @@ Before dropping hardware in, trim or bundle any stray wires so nothing can flop 
 > Never run calibration with joints attached. A misaligned horn can stall or strip a servo instantly. All motor shafts should be free spinning at this point.
 
 1. Inspect the harness to ensure no bare conductors can short during testing. Add heat-shrink or tape where needed.
-2. Build and flash the firmware as described in [firmware/README.md](../../firmware/README.md). To flash, put the S2 Mini into download mode: hold button **0**, press **RST**, release **0**.
+2. Build and flash the firmware for the board as described in [hardware/pcb](../../hardware/pcb/README.md#firmware); more in [firmware/README.md](../../firmware/README.md). To flash, put the S2 Mini into download mode: hold button **0**, press **RST**, release **0**.
 3. Test the motors one by one with the [motor testing guide](../../motor-testing/README.md), or use the controller portal: connect to the Wi-Fi access point of the robot and tap "Stand".
 
 4. **Refer to Diagram:** Use the diagram below to associate motor numbers with their physical position. Ensure the frames are roughly oriented correctly.

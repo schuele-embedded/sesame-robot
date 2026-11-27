@@ -56,9 +56,13 @@ Plug the servos into S1–S8. The pin order on the board is `−` / `+` / `S`:
 
 | Header | S1 | S2 | S3 | S4 | S5 | S6 | S7 | S8 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Motor | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+| Joint | R1 | R2 | L1 | L2 | R4 | R3 | L3 | L4 |
 | GPIO | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 |
 
-Which leg goes to which header is defined by the firmware overlay for this board, see the note in [hardware/pcb](../../hardware/pcb/README.md#pins).
+The motor numbers and joint names are those of the angle guide in the [build guide](../build-guide/README.md).
+
+<img src="../build-guide/assets/sesame-angle-guide.png" alt="angle-guide" width="100%">
 
 ## OLED
 
@@ -83,7 +87,7 @@ Follow this order the first time; each step is checked before the next part is c
 3. Connect the charger to `P+` / `P−`, plug in USB-C and check that the charge LED is on and the voltage rises.
 4. Switch S1 on and measure the UBEC output without load: 5.0 V ± 0.1 V.
 5. Plug in the ESP without servos: about 4.6–4.7 V at VBUS, the ESP starts.
-6. Connect the OLED.
+6. Connect the OLED. Flash the firmware for this board, see [hardware/pcb](../../hardware/pcb/README.md#firmware). Type `sesame status` in the shell and compare the battery voltage it shows with a multimeter; correct a difference with `CONFIG_SESAME_BATTERY_CAL_PERMILLE`.
 7. Plug in the servos one at a time and move them to centre before mounting the legs, see [motor testing](../../motor-testing/README.md).
 8. Run all servos for a few minutes, then touch the UBEC and the BMS: warm to the touch is fine.
 
