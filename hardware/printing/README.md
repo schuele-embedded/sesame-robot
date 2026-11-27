@@ -9,7 +9,13 @@ Note: There are 3 different top cover styles currently available. **Enclosed v91
 
 ## Wide body for the Quadruped Power board
 
-<img src="assets/wide-body.png" alt="Renders of the wide top cover, internal frame and bottom cover" width="100%">
+<img src="assets/wide-body-assembled.png" alt="The robot with the wide body, put together" width="100%">
+
+The servos, the display and the electronics modules are not shown; the board is drawn as a plain plate. The parts to print:
+
+<img src="assets/wide-body-parts.png" alt="The printed parts of the robot with the wide body" width="80%">
+
+The pictures are made by [`tools/render_parts.py`](tools/render_parts.py).
 
 | Print | Instead of |
 | --- | --- |
